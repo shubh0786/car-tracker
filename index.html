@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a6b4a">
+<title>Majestic Tea Bar — CAR Tracker</title>
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiQ0FSIFRyYWNrZXIiLCJzaG9ydF9uYW1lIjoiQ0FSIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzFhNmI0YSIsInRoZW1lX2NvbG9yIjoiIzFhNmI0YSJ9">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p:#1a6b4a;--pl:#e8f5ee;--ac:#d4a017;--d:#c0392b;--dl:#fdecea;
+  --w:#e67e22;--wl:#fef5e7;--s:#27ae60;--sl:#eafaf1;
+  --bg:#f5f6fa;--card:#fff;--t:#2c3e50;--tl:#7f8c8d;--b:#e0e4e8;
+  --sh:0 2px 12px rgba(0,0,0,.07);--r:14px;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--t);line-height:1.6;
+  padding-bottom:72px;-webkit-tap-highlight-color:transparent;
+  overflow-x:hidden;
+}
+
+/* TOP BAR */
+.topbar{
+  background:linear-gradient(135deg,var(--p),#2d8f65);color:#fff;
+  padding:16px 20px 12px;position:sticky;top:0;z-index:200;
+  box-shadow:0 2px 16px rgba(0,0,0,.18);
+}
+.topbar h1{font-size:1.15rem;font-weight:800;letter-spacing:-.3px}
+.topbar .sub{font-size:.72rem;opacity:.85;margin-top:2px}
+.deadline{
+  background:var(--d);color:#fff;text-align:center;padding:8px 12px;
+  font-weight:700;font-size:.82rem;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.deadline svg{width:16px;height:16px;fill:#fff;flex-shrink:0}
+
+/* PROGRESS */
+.prog-wrap{background:var(--card);padding:14px 20px;border-bottom:1px solid var(--b)}
+.prog-row{display:flex;align-items:center;gap:12px}
+.prog-bar{flex:1;height:10px;background:#ecf0f1;border-radius:5px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--p),var(--s));border-radius:5px;transition:width .5s}
+.prog-label{font-size:.75rem;font-weight:700;color:var(--p);min-width:60px;text-align:right}
+
+/* BOTTOM NAV */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:var(--card);border-top:1px solid var(--b);
+  display:flex;padding:4px 0 env(safe-area-inset-bottom,4px);
+  box-shadow:0 -2px 12px rgba(0,0,0,.06);
+}
+.bnav button{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  border:none;background:none;padding:6px 2px;cursor:pointer;
+  color:var(--tl);font-size:.62rem;font-weight:600;transition:color .2s;
+  position:relative;
+}
+.bnav button.act{color:var(--p)}
+.bnav button.act::before{
+  content:'';position:absolute;top:0;left:25%;right:25%;
+  height:3px;background:var(--p);border-radius:0 0 3px 3px;
+}
+.bnav svg{width:22px;height:22px;fill:currentColor}
+.bnav .dot{
+  position:absolute;top:4px;right:calc(50% - 14px);
+  width:7px;height:7px;border-radius:50%;
+}
+.dot-r{background:var(--d)}.dot-g{background:var(--s)}.dot-o{background:var(--w)}
+
+/* PAGES */
+.page{display:none;padding:16px;animation:fadeUp .3s ease}
+.page.act{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(min-width:768px){.page{max-width:720px;margin:0 auto;padding:20px}}
+
+/* CARDS */
+.c{background:var(--card);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
+.c.urg{border-left:4px solid var(--d)}
+.c.pri{border-left:4px solid var(--p)}
+.c.acc{border-left:4px solid var(--ac)}
+.c h3{font-size:.95rem;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.c h3 .icon{font-size:1.2rem}
+.c p,.c li{font-size:.82rem;color:var(--tl);line-height:1.65}
+
+/* GUIDE ACCORDION */
+.guide-btn{
+  width:100%;padding:14px 16px;border:none;border-radius:var(--r);cursor:pointer;
+  background:linear-gradient(135deg,#2c3e50,#34495e);color:#fff;
+  font-size:.88rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:2px;transition:border-radius .3s;
+}
+.guide-btn.open{border-radius:var(--r) var(--r) 0 0;margin-bottom:0}
+.guide-btn svg{width:18px;height:18px;fill:#fff;transition:transform .3s}
+.guide-btn.open svg{transform:rotate(180deg)}
+.guide-body{
+  display:none;background:var(--card);border-radius:0 0 var(--r) var(--r);
+  padding:16px;margin-bottom:14px;box-shadow:var(--sh);
+}
+.guide-body.open{display:block;animation:fadeUp .25s ease}
+
+/* STEPS */
+.step{
+  background:var(--bg);border-radius:10px;padding:14px 14px 14px 44px;
+  margin-bottom:10px;position:relative;border:1px solid var(--b);
+}
+.step .num{
+  position:absolute;left:10px;top:14px;width:26px;height:26px;border-radius:50%;
+  background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:.72rem;font-weight:800;
+}
+.step h4{font-size:.88rem;color:var(--t);margin-bottom:4px}
+.step p,.step li{font-size:.8rem;color:var(--tl);line-height:1.6}
+.step ul{list-style:disc;padding-left:18px;margin-top:4px}
+
+/* COLORED BOXES */
+.box-i{background:var(--pl);border-left:3px solid var(--p);border-radius:8px;padding:10px 12px;font-size:.8rem;margin:8px 0}
+.box-w{background:var(--wl);border-left:3px solid var(--w);border-radius:8px;padding:10px 12px;font-size:.8rem;margin:8px 0}
+.box-e{background:#fef9e7;border:1px dashed var(--ac);border-radius:8px;padding:10px 12px;font-size:.78rem;margin:8px 0}
+.box-e strong{color:var(--ac)}
+.box-p{background:#f5eef8;border-left:3px solid #8e44ad;border-radius:8px;padding:10px 12px;font-size:.78rem;margin:8px 0}
+.box-p strong{color:#8e44ad}
+.box-l{background:#eaf2f8;border-left:3px solid #3498db;border-radius:8px;padding:10px 12px;font-size:.78rem;margin:8px 0}
+.box-l strong{color:#2980b9}
+
+/* DIAGRAM */
+.dia{
+  background:#f8f9fa;border:2px solid var(--b);border-radius:10px;
+  padding:14px;margin:10px 0;font-family:'Courier New',monospace;
+  font-size:.72rem;line-height:1.7;text-align:center;white-space:pre;overflow-x:auto;
+}
+
+/* FORMS */
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:.75rem;font-weight:700;color:var(--t);margin-bottom:3px}
+.fg input,.fg select,.fg textarea{
+  width:100%;padding:10px 12px;border:1.5px solid var(--b);border-radius:8px;
+  font-size:.84rem;font-family:inherit;transition:border-color .2s;background:#fff;
+}
+.fg input:focus,.fg textarea:focus,.fg select:focus{outline:none;border-color:var(--p)}
+.fg textarea{resize:vertical;min-height:56px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .fg{flex:1;min-width:110px}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:.76rem;margin-bottom:10px}
+th,td{padding:7px 6px;border:1px solid var(--b);text-align:left}
+th{background:var(--pl);font-weight:700;color:var(--p);font-size:.72rem}
+td input,td select{border:none;padding:4px;font-size:.76rem;width:100%;background:transparent;font-family:inherit}
+td input:focus{outline:none}
+td input[type=checkbox]{width:18px;height:18px;accent-color:var(--p)}
+
+/* CHECKLIST */
+.cl{list-style:none}
+.cl li{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid var(--b);font-size:.82rem}
+.cl li:last-child{border-bottom:none}
+.cl input[type=checkbox]{width:20px;height:20px;accent-color:var(--p);flex-shrink:0;margin-top:1px}
+
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 18px;border:none;border-radius:8px;font-size:.84rem;
+  font-weight:700;cursor:pointer;transition:transform .1s,opacity .2s;
+}
+.btn:active{transform:scale(.96)}
+.btn-p{background:var(--p);color:#fff}
+.btn-a{background:var(--ac);color:#fff}
+.btn-d{background:var(--d);color:#fff}
+.btn-o{background:transparent;border:2px solid var(--p);color:var(--p)}
+.btn-g{background:var(--s);color:#fff}
+.btn-block{display:flex;width:100%}
+.add-btn{
+  width:100%;padding:10px;border:2px dashed var(--p);border-radius:8px;
+  background:var(--pl);color:var(--p);font-size:.84rem;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
+  margin-top:6px;
+}
+.rm{background:none;border:none;color:var(--d);cursor:pointer;font-size:1.1rem;padding:0 4px}
+
+/* SUPPLIER / TRAINING */
+.s-entry{background:var(--bg);border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid var(--b)}
+.t-grid{display:grid;gap:6px}
+.t-topic{display:flex;align-items:center;padding:8px 10px;background:var(--bg);border-radius:8px;font-size:.8rem}
+.t-topic label{flex:1;display:flex;align-items:center;gap:8px}
+
+/* STATUS CHIPS */
+.chip{display:inline-block;padding:2px 10px;border-radius:16px;font-size:.68rem;font-weight:800;text-transform:uppercase}
+.chip-d{background:var(--dl);color:var(--d)}.chip-w{background:var(--wl);color:var(--w)}.chip-s{background:var(--sl);color:var(--s)}
+
+/* OVERVIEW CARDS */
+.ov-card{
+  background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:10px;
+  box-shadow:var(--sh);display:flex;align-items:center;gap:14px;cursor:pointer;
+  border-left:4px solid var(--b);transition:border-color .3s,transform .15s;
+}
+.ov-card:active{transform:scale(.98)}
+.ov-card.done{border-left-color:var(--s);opacity:.7}
+.ov-card .ov-icon{font-size:1.6rem;flex-shrink:0;width:40px;text-align:center}
+.ov-card .ov-info{flex:1}
+.ov-card .ov-info h4{font-size:.85rem;margin-bottom:2px}
+.ov-card .ov-info p{font-size:.72rem;color:var(--tl);margin:0}
+.ov-card input[type=checkbox]{width:22px;height:22px;accent-color:var(--s);flex-shrink:0}
+
+/* PHOTOS */
+.photo-zone{
+  border:2px dashed var(--b);border-radius:var(--r);padding:16px;text-align:center;
+  background:var(--bg);margin-bottom:14px;transition:border-color .2s,background .2s;
+}
+.photo-zone.drag{border-color:var(--p);background:var(--pl)}
+.photo-zone input[type=file]{display:none}
+.photo-zone .pz-label{
+  display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;
+  color:var(--tl);font-size:.82rem;
+}
+.photo-zone .pz-label svg{width:40px;height:40px;fill:var(--tl);opacity:.5}
+.photo-zone .pz-label span{font-weight:700;color:var(--p)}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.photo-card{
+  background:var(--card);border-radius:10px;overflow:hidden;box-shadow:var(--sh);
+  position:relative;border:2px solid var(--b);transition:border-color .2s;
+}
+.photo-card:hover{border-color:var(--p)}
+.photo-card img{width:100%;height:120px;object-fit:cover;display:block;cursor:pointer}
+.photo-card .pc-info{padding:6px 8px;font-size:.7rem;color:var(--tl)}
+.photo-card .pc-info input{
+  width:100%;border:none;background:transparent;font-size:.7rem;
+  font-family:inherit;color:var(--t);padding:2px 0;
+}
+.photo-card .pc-info input:focus{outline:none;border-bottom:1px solid var(--p)}
+.photo-card .pc-del{
+  position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;
+  background:rgba(192,57,43,.9);color:#fff;border:none;cursor:pointer;
+  font-size:.8rem;display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .2s;
+}
+.photo-card:hover .pc-del{opacity:1}
+.photo-card .pc-status{
+  position:absolute;top:4px;left:4px;padding:2px 8px;border-radius:10px;
+  font-size:.6rem;font-weight:800;text-transform:uppercase;
+}
+.pc-ok{background:rgba(39,174,96,.9);color:#fff}
+.pc-warn{background:rgba(230,126,34,.9);color:#fff}
+.photo-count{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 10px;
+  border-radius:12px;background:var(--pl);color:var(--p);
+  font-size:.72rem;font-weight:700;margin-left:8px;
+}
+.lightbox{
+  position:fixed;top:0;left:0;right:0;bottom:0;z-index:999;
+  background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;
+  flex-direction:column;gap:12px;padding:20px;
+}
+.lightbox.open{display:flex}
+.lightbox img{max-width:100%;max-height:75vh;border-radius:8px;object-fit:contain}
+.lightbox .lb-close{
+  position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.2);border:none;color:#fff;font-size:1.3rem;cursor:pointer;
+}
+.lightbox .lb-cap{color:#fff;font-size:.82rem;text-align:center;max-width:90%}
+
+/* PRINT */
+@media print{
+  .topbar,.bnav,.deadline,.btn,.add-btn,.guide-btn,.rm,.photo-zone,.pc-del,.lightbox{display:none!important}
+  .page{display:block!important}body{padding:0}.c{box-shadow:none;border:1px solid #ccc}
+  .photo-card img{height:80px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <h1>Majestic Tea Bar</h1>
+  <div class="sub">CAR Evidence Tracker &bull; Verification Follow-up</div>
+</div>
+<div class="deadline">
+  <svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></svg>
+  <span>Deadline: 6 April 2026 &nbsp;|&nbsp; <span id="cd"></span></span>
+</div>
+<div class="prog-wrap">
+  <div class="prog-row">
+    <div class="prog-bar"><div class="prog-fill" id="pf" style="width:0%"></div></div>
+    <div class="prog-label" id="pt">0/6</div>
+  </div>
+</div>
+
+<!-- ============ PAGE: HOME ============ -->
+<div class="page act" id="p-home">
+  <div class="c urg">
+    <h3><span class="icon">&#9888;</span> 7 Corrective Actions Required</h3>
+    <p>All evidence must be emailed to Elena Chernyshova by <strong>6 April 2026</strong>.</p>
+    <p style="margin-top:6px;font-size:.78rem"><strong>Email:</strong> elena.chernyshova@aucklandcouncil.govt.nz</p>
+  </div>
+
+  <div class="ov-card" onclick="go('car12')">
+    <div class="ov-icon">&#10052;</div>
+    <div class="ov-info">
+      <h4>CAR 1 & 2 — Fridge Temperatures</h4>
+      <p>Fix fridges, 2 weeks of temp records, photos</p>
+    </div>
+    <input type="checkbox" data-car="12" onclick="event.stopPropagation()" onchange="up()">
+  </div>
+  <div class="ov-card" onclick="go('car3')">
+    <div class="ov-icon">&#127859;</div>
+    <div class="ov-info">
+      <h4>CAR 3 — Cooking Proof</h4>
+      <p>3 proving records + photos + 2 weeks validation</p>
+    </div>
+    <input type="checkbox" data-car="3" onclick="event.stopPropagation()" onchange="up()">
+  </div>
+  <div class="ov-card" onclick="go('car4')">
+    <div class="ov-icon">&#129482;</div>
+    <div class="ov-info">
+      <h4>CAR 4 — Cooling Records</h4>
+      <p>Proven cooling method + 2 weeks of records</p>
+    </div>
+    <input type="checkbox" data-car="4" onclick="event.stopPropagation()" onchange="up()">
+  </div>
+  <div class="ov-card" onclick="go('car5')">
+    <div class="ov-icon">&#128666;</div>
+    <div class="ov-info">
+      <h4>CAR 5 — Suppliers List</h4>
+      <p>All suppliers with MPI registration numbers</p>
+    </div>
+    <input type="checkbox" data-car="5" onclick="event.stopPropagation()" onchange="up()">
+  </div>
+  <div class="ov-card" onclick="go('car6')">
+    <div class="ov-icon">&#9888;</div>
+    <div class="ov-info">
+      <h4>CAR 6 — Allergen Management</h4>
+      <p>Spec sheets + allergen folder + staff retraining</p>
+    </div>
+    <input type="checkbox" data-car="6" onclick="event.stopPropagation()" onchange="up()">
+  </div>
+  <div class="ov-card" onclick="go('car7')">
+    <div class="ov-icon">&#127777;</div>
+    <div class="ov-info">
+      <h4>CAR 7 — Calibration & Training</h4>
+      <p>Calibration photos + training records for all staff</p>
+    </div>
+    <input type="checkbox" data-car="7" onclick="event.stopPropagation()" onchange="up()">
+  </div>
+
+  <div style="margin-top:16px;display:flex;gap:8px">
+    <button class="btn btn-p" style="flex:1" onclick="go('email')">&#9993; Draft Email</button>
+    <button class="btn btn-o" style="flex:1" onclick="window.print()">&#128424; Print All</button>
+  </div>
+</div>
+
+<!-- ============ PAGE: CAR 1-2 ============ -->
+<div class="page" id="p-car12">
+  <button class="btn btn-o" onclick="go('home')" style="margin-bottom:12px">&larr; Back to Overview</button>
+
+  <div class="c urg">
+    <h3><span class="icon">&#10052;</span> CAR 1 & 2 — Fridge Temperatures</h3>
+    <p>Food was found above 5°C in the main fridge and kitchen fridge #2. You must fix the fridges and provide 2 weeks of temperature records.</p>
+  </div>
+
+  <!-- GUIDE -->
+  <button class="guide-btn" onclick="tg(this)">
+    &#128218; Step-by-Step Guide: How To Do This
+    <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+  </button>
+  <div class="guide-body">
+    <div class="step"><div class="num">1</div>
+      <h4>Check both fridges right now</h4>
+      <p>Take your digital probe thermometer. Open the main fridge — place the probe near the food (not touching the wall). Wait 30 seconds. Read the temperature. Repeat for kitchen fridge #2.</p>
+      <div class="box-l"><strong>Where:</strong> Your cafe kitchen — main fridge and fridge #2.<br><strong>What you need:</strong> Your digital probe thermometer.</div>
+    </div>
+    <div class="step"><div class="num">2</div>
+      <h4>Fix any fridge above 5°C</h4>
+      <p>Find the thermostat dial (usually inside the fridge, near the top or back). Turn it to a colder setting (higher number = colder). Wait 2 hours, check again.</p>
+      <ul>
+        <li>If still above 5°C → call a fridge technician</li>
+        <li>Search "commercial fridge repair Whangaparaoa"</li>
+        <li>While waiting, move food to a working fridge</li>
+      </ul>
+      <div class="box-e"><strong>Example fix explanation:</strong> "On 2 April, I found the main fridge at 7°C. I adjusted the thermostat from setting 3 to setting 5. After 2 hours it was reading 3.5°C. Fridge #2 was serviced by ABC Refrigeration on 3 April. Both fridges now hold below 5°C."</div>
+    </div>
+    <div class="step"><div class="num">3</div>
+      <h4>Take photos of the fixed fridges</h4>
+      <p>Place the thermometer on a shelf inside each fridge. Take a photo clearly showing:</p>
+      <ul><li>The thermometer screen with temperature reading</li><li>That it's inside the fridge (shelves/food visible)</li></ul>
+      <div class="box-p"><strong>Photo tip:</strong> Use your phone flash for good lighting. Make sure the numbers on the thermometer screen are readable. Take 2-3 shots and pick the clearest one.</div>
+    </div>
+    <div class="step"><div class="num">4</div>
+      <h4>Record temperatures twice daily for 14 days</h4>
+      <p>Every morning when you open and every evening before close:</p>
+      <ul><li>Check both fridges with your thermometer</li><li>Write: date, AM temp, PM temp</li><li>If above 5°C, write what you did</li></ul>
+      <div class="dia">EXAMPLE TEMPERATURE LOG
+─────────────────────────────
+Date       │ AM    │ PM    │ Action
+─────────────────────────────
+02/04/2026 │ 3.2°C │ 3.8°C │ None needed
+03/04/2026 │ 4.1°C │ 3.5°C │ None needed
+04/04/2026 │ 5.2°C │ 3.9°C │ Adjusted dial
+05/04/2026 │ 3.0°C │ 3.3°C │ None needed
+─────────────────────────────
+All readings must be ≤ 5°C</div>
+      <div class="box-l"><strong>Where to get the record sheet:</strong> In your TFCP Records Blanks Pack — look for "Temperature Monitoring". If you can't find it, use the form below on this page.</div>
+    </div>
+    <div class="step"><div class="num">5</div>
+      <h4>Retrain staff on fridge temperature checks</h4>
+      <p>Tell each staff member:</p>
+      <ul>
+        <li>"Check fridge temps every morning and evening"</li>
+        <li>"Write the reading on the record sheet"</li>
+        <li>"If above 5°C — tell me immediately, adjust thermostat, check again in 1 hour"</li>
+        <li>"If still above 5°C, move food to the other fridge"</li>
+      </ul>
+      <p>Record this training on your training record sheet (see CAR 7).</p>
+    </div>
+    <div class="box-i"><strong>What to send Elena:</strong><br>&#10004; Photos of both fridges showing temp below 5°C<br>&#10004; Written explanation of what you fixed<br>&#10004; 14 days of AM/PM temperature records for both fridges<br>&#10004; Staff training records showing retraining</div>
+  </div>
+
+  <!-- FORMS -->
+  <div class="c pri">
+    <h3>What was done to fix the fridges?</h3>
+    <div class="fg">
+      <label>Explanation (goes in your email to Elena)</label>
+      <textarea id="fridgeFix" rows="3" placeholder="e.g., Adjusted thermostat on both fridges. Fridge #2 compressor serviced on [date]. Both now holding below 5°C consistently."></textarea>
+    </div>
+  </div>
+
+  <div class="c pri">
+    <h3>&#127777; Temperature Log — Main Fridge</h3>
+    <table>
+      <thead><tr><th>Date</th><th>AM °C</th><th>PM °C</th><th>Action Taken</th></tr></thead>
+      <tbody id="fmLog"></tbody>
+    </table>
+    <button class="add-btn" onclick="addTemp('fmLog')">+ Add Reading</button>
+  </div>
+
+  <div class="c pri">
+    <h3>&#127777; Temperature Log — Kitchen Fridge #2</h3>
+    <table>
+      <thead><tr><th>Date</th><th>AM °C</th><th>PM °C</th><th>Action Taken</th></tr></thead>
+      <tbody id="f2Log"></tbody>
+    </table>
+    <button class="add-btn" onclick="addTemp('f2Log')">+ Add Reading</button>
+  </div>
+
+  <div class="c pri">
+    <h3>&#128247; Photos — Fridge Evidence <span class="photo-count" id="cnt-car12">0</span></h3>
+    <p>Take photos of each fridge showing the thermometer reading below 5°C.</p>
+    <div class="photo-zone" id="zone-car12">
+      <label class="pz-label" for="file-car12">
+        <svg viewBox="0 0 24 24"><path d="M12 12m-3.2 0a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+        <span>Tap to take photo or choose from gallery</span>
+        <small>Main fridge &amp; Kitchen fridge #2 thermometer readings</small>
+      </label>
+      <input type="file" id="file-car12" accept="image/*" capture="environment" multiple onchange="handlePhotos(this,'car12')">
+    </div>
+    <div class="photo-grid" id="grid-car12"></div>
+  </div>
+
+  <div class="c pri">
+    <h3>&#9989; Evidence Checklist</h3>
+    <ul class="cl">
+      <li><input type="checkbox" onchange="sv()"> Photos of both fridges showing thermometer below 5°C</li>
+      <li><input type="checkbox" onchange="sv()"> Written explanation of what was fixed (filled in above)</li>
+      <li><input type="checkbox" onchange="sv()"> 2 weeks of temperature records (both fridges)</li>
+      <li><input type="checkbox" onchange="sv()"> Staff retrained on temperature checks and corrective actions</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ PAGE: CAR 3 ============ -->
+<div class="page" id="p-car3">
+  <button class="btn btn-o" onclick="go('home')" style="margin-bottom:12px">&larr; Back to Overview</button>
+
+  <div class="c urg">
+    <h3><span class="icon">&#127859;</span> CAR 3 — Cooking Proof</h3>
+    <p>You cook sausage rolls and sausages regularly but aren't recording temperature checks. You must prove your method reaches safe temps.</p>
+  </div>
+
+  <button class="guide-btn" onclick="tg(this)">
+    &#128218; Step-by-Step Guide: How To Do This
+    <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+  </button>
+  <div class="guide-body">
+    <div class="box-w"><strong>Target temperature:</strong> Internal temp must reach <strong>75°C or above</strong>. Insert thermometer into the thickest part of the food.</div>
+    <div class="step"><div class="num">1</div>
+      <h4>Cook sausage rolls/sausages your normal way</h4>
+      <p>Same oven, same temperature, same cooking time as usual. Don't change anything — you're proving your <strong>existing method</strong> works.</p>
+      <div class="box-l"><strong>What you need:</strong> Your sausage rolls or sausages, your oven, digital probe thermometer, phone camera.</div>
+    </div>
+    <div class="step"><div class="num">2</div>
+      <h4>Check the internal temperature</h4>
+      <p>When food looks cooked, take one out. Push the thermometer probe into the <strong>thickest part — right into the centre</strong>. Wait 15-20 seconds for the reading to settle.</p>
+      <div class="dia">  WHERE TO INSERT THERMOMETER
+  ─────────────────────────────
+  
+    Sausage Roll (cross section):
+  
+      ╔══════════════╗
+      ║   pastry     ║
+      ║  ┌────────┐  ║
+      ║  │  MEAT  │  ║ ← probe HERE
+      ║  │ CENTRE │  ║    into centre
+      ║  └────────┘  ║
+      ║   pastry     ║
+      ╚══════════════╝
+  
+  Push into thickest part of filling
+  Must show 75°C or higher</div>
+      <p>If below 75°C, put it back in the oven, cook longer, check again.</p>
+    </div>
+    <div class="step"><div class="num">3</div>
+      <h4>Take a photo with thermometer in the food</h4>
+      <p>While the probe is still inserted and showing 75°C+, take a photo. Must clearly show:</p>
+      <ul><li>The food item</li><li>The probe inserted into the food</li><li>The temperature reading on the screen</li></ul>
+      <div class="box-p"><strong>Photo tip:</strong> Hold thermometer with one hand, take photo with the other. Use good lighting. If screen is hard to read in photos, take a short video instead and screenshot the best frame.</div>
+    </div>
+    <div class="step"><div class="num">4</div>
+      <h4>Record it</h4>
+      <div class="box-e"><strong>Example entry:</strong><br>Date: 02/04/2026<br>Food: Sausage rolls<br>Oven temp: 180°C<br>Cook time: 25 minutes<br>Internal temp: 78°C ✓<br>Photo taken: Yes</div>
+      <div class="box-l"><strong>TFCP record sheet:</strong> "Proving that a time/temperature cooks poultry, minced meat and chicken liver" — in your Records Blanks Pack.</div>
+    </div>
+    <div class="step"><div class="num">5</div>
+      <h4>Repeat 2 more times (3 total)</h4>
+      <p>Prove it 3 separate times (3 different cooking occasions). Each time: cook → check temp → photo → record.</p>
+    </div>
+    <div class="step"><div class="num">6</div>
+      <h4>Weekly validation — ongoing</h4>
+      <p>After your 3 proving records, check the temp <strong>once per week</strong> on sausage rolls or sausages. Record on the weekly validation sheet. You need at least 2 weeks.</p>
+      <div class="box-e"><strong>Example:</strong><br>Week 1 — 07/04/2026 — Sausage rolls — 76°C — Pass ✓<br>Week 2 — 14/04/2026 — Sausages — 79°C — Pass ✓</div>
+    </div>
+    <div class="box-i"><strong>What to send Elena:</strong><br>&#10004; Completed proving record sheet (3 entries)<br>&#10004; Photos from each of the 3 proving sessions<br>&#10004; At least 2 weeks of weekly validation records</div>
+  </div>
+
+  <div class="c pri">
+    <h3>&#128293; Proving Records (3 required)</h3>
+    <table>
+      <thead><tr><th>#</th><th>Date</th><th>Food</th><th>Oven °C</th><th>Time</th><th>Internal °C</th><th>Photo?</th></tr></thead>
+      <tbody id="ckProof">
+        <tr><td>1</td><td><input type="date" onchange="sv()"></td><td><input type="text" placeholder="Sausage rolls" onchange="sv()"></td><td><input type="number" placeholder="180" onchange="sv()"></td><td><input type="text" placeholder="25 min" onchange="sv()"></td><td><input type="number" placeholder="78" onchange="sv()"></td><td><input type="checkbox" onchange="sv()"></td></tr>
+        <tr><td>2</td><td><input type="date" onchange="sv()"></td><td><input type="text" placeholder="Sausages" onchange="sv()"></td><td><input type="number" placeholder="180" onchange="sv()"></td><td><input type="text" placeholder="20 min" onchange="sv()"></td><td><input type="number" placeholder="76" onchange="sv()"></td><td><input type="checkbox" onchange="sv()"></td></tr>
+        <tr><td>3</td><td><input type="date" onchange="sv()"></td><td><input type="text" placeholder="Sausage rolls" onchange="sv()"></td><td><input type="number" placeholder="180" onchange="sv()"></td><td><input type="text" placeholder="25 min" onchange="sv()"></td><td><input type="number" placeholder="77" onchange="sv()"></td><td><input type="checkbox" onchange="sv()"></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="c pri">
+    <h3>&#128197; Weekly Validation</h3>
+    <table>
+      <thead><tr><th>Wk</th><th>Date</th><th>Food</th><th>Internal °C</th><th>Pass?</th></tr></thead>
+      <tbody id="ckWeek"></tbody>
+    </table>
+    <button class="add-btn" onclick="addCkWeek()">+ Add Week</button>
+  </div>
+
+  <div class="c pri">
+    <h3>&#128247; Photos — Cooking Proof <span class="photo-count" id="cnt-car3">0</span></h3>
+    <p>Take a photo each time you prove your cooking method — thermometer in the food showing 75°C+.</p>
+    <div class="photo-zone" id="zone-car3">
+      <label class="pz-label" for="file-car3">
+        <svg viewBox="0 0 24 24"><path d="M12 12m-3.2 0a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+        <span>Tap to take photo or choose from gallery</span>
+        <small>Thermometer probe in sausage rolls/sausages showing temp</small>
+      </label>
+      <input type="file" id="file-car3" accept="image/*" capture="environment" multiple onchange="handlePhotos(this,'car3')">
+    </div>
+    <div class="photo-grid" id="grid-car3"></div>
+  </div>
+
+  <div class="c pri">
+    <h3>&#9989; Evidence Checklist</h3>
+    <ul class="cl">
+      <li><input type="checkbox" onchange="sv()"> 3 proving records completed</li>
+      <li><input type="checkbox" onchange="sv()"> Photos of thermometer in food (temp visible) for each proving</li>
+      <li><input type="checkbox" onchange="sv()"> At least 2 weeks of weekly validation records</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ PAGE: CAR 4 ============ -->
+<div class="page" id="p-car4">
+  <button class="btn btn-o" onclick="go('home')" style="margin-bottom:12px">&larr; Back to Overview</button>
+
+  <div class="c urg">
+    <h3><span class="icon">&#129482;</span> CAR 4 — Cooling Records</h3>
+    <p>No cooling temperature monitoring for sausage rolls and quiches. You must prove your cooling method meets the time/temperature rules.</p>
+  </div>
+
+  <button class="guide-btn" onclick="tg(this)">
+    &#128218; Step-by-Step Guide: How To Do This
+    <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+  </button>
+  <div class="guide-body">
+    <div class="box-w"><strong>The Cooling Rule:</strong><br>60°C → 20°C within <strong>2 hours</strong><br>20°C → 5°C within <strong>4 more hours</strong><br>Total max: <strong>6 hours</strong></div>
+    <div class="dia">COOLING TIMELINE
+─────────────────────────────
+
+ START          2 hrs            6 hrs
+   |              |               |
+  75°C ───→ 20°C ─────────→ 5°C
+   |              |               |
+  Hot food    Must be here    Must be here
+              or below        or below</div>
+    <div class="step"><div class="num">1</div>
+      <h4>Cook sausage rolls or quiches as normal</h4>
+      <p>Take them out of the oven when done.</p>
+      <div class="box-l"><strong>What you need:</strong> Digital probe thermometer, phone timer, pen, cooling record sheet.</div>
+    </div>
+    <div class="step"><div class="num">2</div>
+      <h4>Take the start temperature immediately</h4>
+      <p>Insert thermometer into the centre of a sausage roll or quiche right out of the oven. Write down this "start temp" (e.g., 82°C). Start your phone timer.</p>
+    </div>
+    <div class="step"><div class="num">3</div>
+      <h4>Cool using your method</h4>
+      <ul>
+        <li><strong>Option A:</strong> Leave on cooling rack until steaming stops, then put in fridge</li>
+        <li><strong>Option B:</strong> Divide into smaller portions in shallow containers, then fridge</li>
+        <li><strong>Option C:</strong> Place container in ice bath to speed up</li>
+      </ul>
+    </div>
+    <div class="step"><div class="num">4</div>
+      <h4>Check temperature at intervals</h4>
+      <p>Set phone alarms. Check and record temp at: 30 min, 1 hr, 2 hrs, 4 hrs.</p>
+      <div class="box-e"><strong>Example cooling record:</strong><br><br>Food: Sausage rolls (batch of 12)<br>Date: 02/04/2026 — Cooking finished: 10:00 AM<br><br>10:00 AM — Start: 82°C (out of oven)<br>10:30 AM — 30 min: 55°C (cooling rack)<br>11:00 AM — 1 hr: 35°C (moved to fridge)<br>12:00 PM — 2 hrs: 16°C ✓ (below 20°C — PASS)<br>2:00 PM — 4 hrs: 4°C ✓ (below 5°C — PASS)<br><br>Total time: 4 hours — Result: PASS ✓</div>
+    </div>
+    <div class="step"><div class="num">5</div>
+      <h4>Repeat 2 more times (3 total)</h4>
+      <p>3 separate batches on different days. This proves your method works consistently.</p>
+    </div>
+    <div class="step"><div class="num">6</div>
+      <h4>Weekly validation</h4>
+      <p>After 3 proving records, check the temp at the 2-hour mark once a week. Record it. Need at least 2 weeks.</p>
+    </div>
+    <div class="step"><div class="num">!</div>
+      <h4>What if food doesn't cool fast enough?</h4>
+      <ul>
+        <li>Cut into smaller pieces before cooling</li>
+        <li>Use shallower containers</li>
+        <li>Put in fridge sooner (once steaming stops)</li>
+        <li>Place container in ice water bath</li>
+        <li>Don't stack hot containers</li>
+      </ul>
+    </div>
+    <div class="box-i"><strong>What to send Elena:</strong><br>&#10004; 3 cooling proving records with temps at each interval<br>&#10004; 2 weeks of weekly cooling validation checks<br>&#10004; Description of your cooling method</div>
+  </div>
+
+  <div class="c pri">
+    <h3>&#10052; Cooling Proof Records (3 required)</h3>
+    <table>
+      <thead><tr><th>#</th><th>Date</th><th>Food</th><th>Start</th><th>@1hr</th><th>@2hr</th><th>@4hr</th><th>Final</th><th>Time</th></tr></thead>
+      <tbody id="clProof">
+        <tr><td>1</td><td><input type="date" onchange="sv()"></td><td><input type="text" placeholder="Item" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="hrs" onchange="sv()"></td></tr>
+        <tr><td>2</td><td><input type="date" onchange="sv()"></td><td><input type="text" placeholder="Item" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="hrs" onchange="sv()"></td></tr>
+        <tr><td>3</td><td><input type="date" onchange="sv()"></td><td><input type="text" placeholder="Item" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="hrs" onchange="sv()"></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="c pri">
+    <h3>&#128197; Weekly Cooling Validation</h3>
+    <table>
+      <thead><tr><th>Wk</th><th>Date</th><th>Food</th><th>Method</th><th>Final °C</th><th>Time</th><th>Pass?</th></tr></thead>
+      <tbody id="clWeek"></tbody>
+    </table>
+    <button class="add-btn" onclick="addClWeek()">+ Add Week</button>
+  </div>
+
+  <div class="c pri">
+    <h3>&#128247; Photos — Cooling Evidence <span class="photo-count" id="cnt-car4">0</span></h3>
+    <p>Optional: photos of thermometer during cooling process showing temps at each stage.</p>
+    <div class="photo-zone" id="zone-car4">
+      <label class="pz-label" for="file-car4">
+        <svg viewBox="0 0 24 24"><path d="M12 12m-3.2 0a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+        <span>Tap to take photo or choose from gallery</span>
+        <small>Cooling temperature readings at each interval</small>
+      </label>
+      <input type="file" id="file-car4" accept="image/*" capture="environment" multiple onchange="handlePhotos(this,'car4')">
+    </div>
+    <div class="photo-grid" id="grid-car4"></div>
+  </div>
+
+  <div class="c pri">
+    <h3>&#9989; Evidence Checklist</h3>
+    <ul class="cl">
+      <li><input type="checkbox" onchange="sv()"> 3 cooling proof records completed</li>
+      <li><input type="checkbox" onchange="sv()"> 2 weeks of weekly cooling validation</li>
+      <li><input type="checkbox" onchange="sv()"> Cooling method documented</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ PAGE: CAR 5 ============ -->
+<div class="page" id="p-car5">
+  <button class="btn btn-o" onclick="go('home')" style="margin-bottom:12px">&larr; Back to Overview</button>
+
+  <div class="c urg">
+    <h3><span class="icon">&#128666;</span> CAR 5 — Suppliers & Purchasing</h3>
+    <p>No supplier records kept. Food sourced from a non-registered supplier. You must list all suppliers with MPI registration numbers.</p>
+  </div>
+
+  <button class="guide-btn" onclick="tg(this)">
+    &#128218; Step-by-Step Guide: How To Do This
+    <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+  </button>
+  <div class="guide-body">
+    <div class="step"><div class="num">1</div>
+      <h4>Gather all your invoices and receipts</h4>
+      <p>Go through every source of purchase records:</p>
+      <ul>
+        <li><strong>Email inbox</strong> — search for "invoice", "order", "delivery"</li>
+        <li><strong>Paper invoices</strong> — check office drawer, filing cabinet</li>
+        <li><strong>Delivery dockets</strong> — slips that come with deliveries</li>
+        <li><strong>Bank statements</strong> — look for food-related payments</li>
+        <li><strong>Online accounts</strong> — Bidfood, Gilmours order history</li>
+      </ul>
+      <div class="box-l"><strong>Where:</strong> Your cafe office, email inbox, filing cabinet, kitchen pin board, bank app.</div>
+    </div>
+    <div class="step"><div class="num">2</div>
+      <h4>List EVERY place you buy food from</h4>
+      <p>Don't forget small/occasional suppliers. Think about:</p>
+      <div class="box-e"><strong>Example suppliers for a cafe like yours:</strong><br><br>1. Bidfood — slices, frozen goods, sauces<br>2. Gilmours — bulk dry goods, canned items<br>3. Pandoro — breads, buns<br>4. Van H — chocolates<br>5. Countdown Silverdale — milk, emergency items<br>6. Pak'nSave — fruit, veg, extras<br>7. Local greengrocer — fresh produce<br>8. Butcher — meat, sausages, mince<br>9. Fish supplier — crumbed fish, seafood<br>10. Coffee roaster — beans<br>11. Tea supplier — tea<br>12. Coca-Cola — soft drinks, juices<br>13. Dairy supplier — milk, butter</div>
+    </div>
+    <div class="step"><div class="num">3</div>
+      <h4>Look up each supplier on MPI's register</h4>
+      <p>For each supplier:</p>
+      <ul>
+        <li>Open <strong>publicregister.mpi.govt.nz</strong> on your phone/computer</li>
+        <li>Search the supplier name</li>
+        <li>Note their registration number</li>
+        <li>For meat/fish: also check <strong>foodsafety.govt.nz</strong> → Animal Products RMPs</li>
+      </ul>
+      <div class="box-e"><strong>Example:</strong><br>Supplier: Bidfood NZ Limited<br>MPI Registration: FCP-XXXXXX<br>Registered: Yes ✓</div>
+      <div class="box-w"><strong>If a supplier is NOT registered:</strong> Stop buying from them immediately and tell Elena.</div>
+    </div>
+    <div class="step"><div class="num">4</div>
+      <h4>Fill in your TFCP</h4>
+      <p>Open your TFCP booklet. Find <strong>"Sourcing, receiving and storing food"</strong>. Write your complete suppliers list there.</p>
+      <div class="box-l"><strong>Where:</strong> Your TFCP folder — the "Simply Safe and Suitable" booklet kept at the cafe.</div>
+    </div>
+    <div class="box-i"><strong>What to send Elena:</strong><br>&#10004; Complete suppliers list with names and MPI registration numbers<br>&#10004; Confirmation unregistered suppliers have been stopped<br>&#10004; Photo/scan of your completed TFCP suppliers page</div>
+  </div>
+
+  <div class="box-i"><strong>Check registrations at:</strong><br>General food: <a href="https://publicregister.mpi.govt.nz" target="_blank" rel="noopener">publicregister.mpi.govt.nz</a><br>Meat/fish: <a href="https://foodsafety.govt.nz" target="_blank" rel="noopener">foodsafety.govt.nz</a> → Animal Products RMPs</div>
+
+  <div class="c pri">
+    <h3>&#128203; Suppliers List</h3>
+    <div id="supList">
+      <div class="s-entry">
+        <div class="row"><div class="fg"><label>Supplier Name</label><input type="text" placeholder="e.g., Bidfood" onchange="sv()"></div><div class="fg"><label>Type</label><select onchange="sv()"><option>Food distributor</option><option>Supermarket</option><option>Greengrocer</option><option>Bakery</option><option>Butcher</option><option>Fish/Seafood</option><option>Specialty</option><option>Other</option></select></div></div>
+        <div class="row"><div class="fg"><label>MPI Registration #</label><input type="text" placeholder="Registration number" onchange="sv()"></div><div class="fg"><label>Registered?</label><select onchange="sv()"><option>Yes</option><option>No — STOP USING</option><option>Checking...</option></select></div></div>
+        <div class="fg"><label>Products Supplied</label><input type="text" placeholder="e.g., slices, frozen goods" onchange="sv()"></div>
+      </div>
+    </div>
+    <button class="add-btn" onclick="addSup()">+ Add Supplier</button>
+  </div>
+
+  <div class="c pri">
+    <h3>&#128247; Photos — Suppliers / TFCP Page <span class="photo-count" id="cnt-car5">0</span></h3>
+    <p>Photo/scan of your completed TFCP suppliers page.</p>
+    <div class="photo-zone" id="zone-car5">
+      <label class="pz-label" for="file-car5">
+        <svg viewBox="0 0 24 24"><path d="M12 12m-3.2 0a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+        <span>Tap to take photo or choose from gallery</span>
+        <small>TFCP suppliers page, invoices, registration screenshots</small>
+      </label>
+      <input type="file" id="file-car5" accept="image/*" capture="environment" multiple onchange="handlePhotos(this,'car5')">
+    </div>
+    <div class="photo-grid" id="grid-car5"></div>
+  </div>
+
+  <div class="c pri">
+    <h3>&#9989; Evidence Checklist</h3>
+    <ul class="cl">
+      <li><input type="checkbox" onchange="sv()"> All suppliers listed (including supermarkets/greengrocers)</li>
+      <li><input type="checkbox" onchange="sv()"> MPI registration numbers recorded for each</li>
+      <li><input type="checkbox" onchange="sv()"> Non-registered suppliers identified and stopped</li>
+      <li><input type="checkbox" onchange="sv()"> Supplier list added to TFCP "Sourcing, receiving and storing food"</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ PAGE: CAR 6 ============ -->
+<div class="page" id="p-car6">
+  <button class="btn btn-o" onclick="go('home')" style="margin-bottom:12px">&larr; Back to Overview</button>
+
+  <div class="c urg">
+    <h3><span class="icon">&#9888;</span> CAR 6 — Allergen Management</h3>
+    <p>Staff couldn't handle allergen enquiries. No ingredient info available for outsourced products (Bidfood slices, Pandoro breads, crumbed fish, Van H chocolates).</p>
+  </div>
+
+  <button class="guide-btn" onclick="tg(this)">
+    &#128218; Step-by-Step Guide: How To Do This
+    <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+  </button>
+  <div class="guide-body">
+    <div class="step"><div class="num">1</div>
+      <h4>Call each supplier — request spec sheets</h4>
+      <p>You need <strong>product specification sheets</strong> showing full ingredient lists, allergen declarations, and "may contain" warnings.</p>
+      <div class="box-e"><strong>What to say when you call:</strong><br><br>"Hi, this is Shivam from Majestic Tea Bar, account number [your #]. I've had a food safety verification and I need product spec sheets for all products I buy from you — showing full ingredient lists, allergen declarations, and any 'may contain' statements. Can you email these to shiv86586@gmail.com? It's urgent — I need them within 2 days."</div>
+    </div>
+    <div class="step"><div class="num">2</div>
+      <h4>Who to contact</h4>
+      <table>
+        <tr><th>Supplier</th><th>Phone</th><th>Alternative</th></tr>
+        <tr><td><strong>Bidfood</strong></td><td>0800 800 633</td><td>bidfood.co.nz — product pages</td></tr>
+        <tr><td><strong>Pandoro</strong></td><td>(09) 621 0510</td><td>Email your sales rep</td></tr>
+        <tr><td><strong>Van H</strong></td><td>Check invoices</td><td>Check packaging for website</td></tr>
+        <tr><td><strong>Crumbed fish</strong></td><td>Check invoices</td><td>Check packaging</td></tr>
+      </table>
+      <div class="box-l"><strong>Where to find contact details:</strong> Recent invoices (email or paper), delivery dockets, product packaging.</div>
+    </div>
+    <div class="step"><div class="num">3</div>
+      <h4>While waiting — check product packaging</h4>
+      <p>Many products have allergen info on the packaging already. Go through your cafe now:</p>
+      <ul><li>Check Bidfood slice boxes</li><li>Check Pandoro bread bags</li><li>Check Van H chocolate packaging</li><li>Check crumbed fish boxes</li></ul>
+      <p>Take photos of any labels showing ingredients and allergen info.</p>
+    </div>
+    <div class="step"><div class="num">4</div>
+      <h4>Create your allergen info folder</h4>
+      <p>Buy a ring binder or clear folder. Organise it like this:</p>
+      <div class="dia">ALLERGEN INFO FOLDER
+─────────────────────────────
+
+ Tab 1: BIDFOOD PRODUCTS
+   - Slice spec sheets
+
+ Tab 2: PANDORO PRODUCTS  
+   - Bread spec sheets
+
+ Tab 3: VAN H CHOCOLATES
+   - Chocolate spec sheets
+
+ Tab 4: OTHER PRODUCTS
+   - Crumbed fish spec sheet
+─────────────────────────────
+Keep in kitchen where staff
+can easily access it</div>
+      <div class="box-l"><strong>Where to buy a folder:</strong> Warehouse Stationery, The Warehouse, or any $2 shop. A ring binder with plastic sleeves works perfectly — about $5-10.</div>
+    </div>
+    <div class="step"><div class="num">5</div>
+      <h4>Take photos of your folder setup</h4>
+      <ul><li>Photo of folder on the kitchen shelf</li><li>Photo of folder open showing spec sheets</li><li>Close-up of a spec sheet page</li></ul>
+    </div>
+    <div class="step"><div class="num">6</div>
+      <h4>Retrain staff on allergen handling</h4>
+      <div class="box-e"><strong>What to tell your staff:</strong><br><br>"If a customer asks about allergens:<br>1. Check the allergen info folder in the kitchen<br>2. Find the product they're asking about<br>3. Read the allergen info to the customer<br>4. If unsure, say: 'I can't guarantee this is free from that allergen — let me check with the manager'<br>5. NEVER guess — always check the folder or ask me"</div>
+      <p>Record the training — date, topic "allergen management", each person signs.</p>
+    </div>
+    <div class="box-i"><strong>What to send Elena:</strong><br>&#10004; Copies of product spec sheets from all suppliers<br>&#10004; Photos of allergen info folder in the kitchen<br>&#10004; Staff retraining records (signed)</div>
+  </div>
+
+  <div class="c pri">
+    <h3>&#128222; Spec Sheets to Obtain</h3>
+    <table>
+      <thead><tr><th>Supplier</th><th>Products</th><th>Contact</th><th>Requested?</th><th>Received?</th></tr></thead>
+      <tbody>
+        <tr><td>Bidfood</td><td>All slices</td><td>0800 800 633</td><td><input type="checkbox" onchange="sv()"></td><td><input type="checkbox" onchange="sv()"></td></tr>
+        <tr><td>Pandoro</td><td>All breads</td><td>(09) 621 0510</td><td><input type="checkbox" onchange="sv()"></td><td><input type="checkbox" onchange="sv()"></td></tr>
+        <tr><td>Van H</td><td>Chocolates</td><td>Check invoices</td><td><input type="checkbox" onchange="sv()"></td><td><input type="checkbox" onchange="sv()"></td></tr>
+        <tr><td>Crumbed fish</td><td>Crumbed fish</td><td>Check invoices</td><td><input type="checkbox" onchange="sv()"></td><td><input type="checkbox" onchange="sv()"></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="c pri">
+    <h3>&#128247; Photos — Allergen Evidence <span class="photo-count" id="cnt-car6">0</span></h3>
+    <p>Photos of your allergen info folder, spec sheets, product labels, and staff retraining records.</p>
+    <div class="photo-zone" id="zone-car6">
+      <label class="pz-label" for="file-car6">
+        <svg viewBox="0 0 24 24"><path d="M12 12m-3.2 0a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+        <span>Tap to take photo or choose from gallery</span>
+        <small>Allergen folder, spec sheets, product labels, training records</small>
+      </label>
+      <input type="file" id="file-car6" accept="image/*" capture="environment" multiple onchange="handlePhotos(this,'car6')">
+    </div>
+    <div class="photo-grid" id="grid-car6"></div>
+  </div>
+
+  <div class="c pri">
+    <h3>&#9989; Allergen System Checklist</h3>
+    <ul class="cl">
+      <li><input type="checkbox" onchange="sv()"> Created allergen info folder/binder at cafe</li>
+      <li><input type="checkbox" onchange="sv()"> All spec sheets printed and filed</li>
+      <li><input type="checkbox" onchange="sv()"> Staff know where to find the folder</li>
+      <li><input type="checkbox" onchange="sv()"> Staff retrained on allergen enquiries</li>
+      <li><input type="checkbox" onchange="sv()"> Retraining records completed and signed</li>
+      <li><input type="checkbox" onchange="sv()"> Photos of allergen system taken</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ PAGE: CAR 7 ============ -->
+<div class="page" id="p-car7">
+  <button class="btn btn-o" onclick="go('home')" style="margin-bottom:12px">&larr; Back to Overview</button>
+
+  <div class="c urg">
+    <h3><span class="icon">&#127777;</span> CAR 7 — Calibration & Training</h3>
+    <p>Manager and staff couldn't demonstrate thermometer calibration. No training records available for any staff.</p>
+  </div>
+
+  <button class="guide-btn" onclick="tg(this)">
+    &#128218; Step-by-Step Guide: How To Do This
+    <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+  </button>
+  <div class="guide-body">
+    <h4 style="color:var(--p);margin-bottom:10px;font-size:.95rem">Part A — Thermometer Calibration</h4>
+    <div class="step"><div class="num">1</div>
+      <h4>Gather what you need</h4>
+      <ul><li>Your digital probe thermometer</li><li>A cup or mug</li><li>Lots of ice (crushed is best)</li><li>A small amount of cold water</li><li>Your phone camera</li></ul>
+      <div class="box-l"><strong>Where:</strong> Your cafe kitchen. Use ice from your ice machine or freezer.</div>
+    </div>
+    <div class="step"><div class="num">2</div>
+      <h4>Make an ice slurry</h4>
+      <p>Fill the cup <strong>3/4 full with ice</strong>. Add just enough cold water to fill the gaps. You want mostly ice with some water.</p>
+      <div class="dia">CORRECT vs WRONG
+─────────────────────────────
+
+  CORRECT ✓         WRONG ✗
+
+  ┌──────────┐    ┌──────────┐
+  │ ICE ICE  │    │  water   │
+  │ ICE ICE  │    │  water   │
+  │ ICE water│    │ ice water│
+  │ ICE ICE  │    │  water   │
+  └──────────┘    └──────────┘
+ Mostly ice       Too much water
+ some water       not enough ice</div>
+    </div>
+    <div class="step"><div class="num">3</div>
+      <h4>Stir and insert thermometer</h4>
+      <p>Stir the ice water for 30 seconds. Insert the probe. Make sure:</p>
+      <ul><li>Probe tip is surrounded by ice</li><li>Not touching sides or bottom of cup</li><li>Submerged at least 2-3cm into the ice</li></ul>
+    </div>
+    <div class="step"><div class="num">4</div>
+      <h4>Wait and read</h4>
+      <p>Wait 30-60 seconds. It should show <strong>0°C</strong> (acceptable: -1°C to +1°C).</p>
+      <div class="box-e"><strong>Reading meaning:</strong><br>-1°C to +1°C = PASS ✓ (accurate)<br>Outside this = FAIL ✗ (adjust or replace)</div>
+    </div>
+    <div class="step"><div class="num">5</div>
+      <h4>Take a photo</h4>
+      <p>While probe is in the ice water and showing the temp, take a photo. Must show:</p>
+      <ul><li>The cup with ice water</li><li>The probe inserted</li><li>The temperature reading on screen (0°C)</li></ul>
+      <div class="box-p"><strong>Photo tip:</strong> Hold thermometer steady. Good lighting. Zoom in so numbers are readable. Try video if photo is blurry.</div>
+    </div>
+    <div class="step"><div class="num">6</div>
+      <h4>If it doesn't read 0°C</h4>
+      <ul>
+        <li>Check for a calibration screw on the back — adjust with pliers</li>
+        <li>If can't adjust, buy a new one from Mitre 10 or Bunnings ($20-40)</li>
+      </ul>
+    </div>
+
+    <h4 style="color:var(--p);margin:18px 0 10px;font-size:.95rem">Part B — Staff Training Records</h4>
+    <div class="step"><div class="num">7</div>
+      <h4>Get your training record sheets</h4>
+      <div class="box-l"><strong>Where:</strong> In your TFCP Records Blanks Pack — look for "Training Record". If lost, create your own using the format below.</div>
+    </div>
+    <div class="step"><div class="num">8</div>
+      <h4>Train each staff member (30-45 min each)</h4>
+      <p>Go through TFCP topics. For each topic, explain it, then ask a question to check understanding.</p>
+      <div class="box-e"><strong>Example training check:</strong><br><br>Topic: Temperature monitoring<br>Explain: "We check fridge temps twice a day. Must be below 5°C."<br>Ask: "What do you do if the fridge shows 6°C?"<br>Good answer: "Adjust thermostat, check in 1 hour, tell Shivam"<br>→ Sign off ✓</div>
+    </div>
+    <div class="step"><div class="num">9</div>
+      <h4>Complete training records for ALL staff</h4>
+      <p>You need records for <strong>all 4 staff + yourself = 5 people</strong>.</p>
+      <div class="dia">TRAINING RECORD — EXAMPLE
+─────────────────────────────
+
+Staff: Connor (Chef)
+─────────────────────────────
+Topic                │ Date     │ Sign
+─────────────────────────────
+Food safety basics   │ 03/04/26 │ CS ✓
+Temperature monitor  │ 03/04/26 │ CS ✓
+Calibration          │ 03/04/26 │ CS ✓
+Cooking temps        │ 03/04/26 │ CS ✓
+Cooling food         │ 03/04/26 │ CS ✓
+Allergen management  │ 03/04/26 │ CS ✓
+Cleaning/sanitising  │ 03/04/26 │ CS ✓
+Receiving/storage    │ 03/04/26 │ CS ✓
+Suppliers            │ 03/04/26 │ CS ✓
+Personal hygiene     │ 03/04/26 │ CS ✓
+Cross contamination  │ 03/04/26 │ CS ✓
+─────────────────────────────
+Manager: Shivam Singh
+Staff: Connor [signature]</div>
+    </div>
+    <div class="box-i"><strong>What to send Elena:</strong><br>&#10004; Photos of thermometer in ice water showing 0°C<br>&#10004; Completed calibration record<br>&#10004; Training records for ALL 5 people with each topic signed off</div>
+  </div>
+
+  <div class="box-i"><strong>Quick Reference — Ice Water Calibration:</strong><br>1. Fill cup with crushed ice + a little cold water<br>2. Stir, insert probe<br>3. Wait 30-60 sec — should show <strong>0°C (±1°C)</strong><br>4. Take photo showing reading clearly<br>5. If not 0°C, adjust or replace thermometer</div>
+
+  <div class="c pri">
+    <h3>&#127777; Calibration Record</h3>
+    <table>
+      <thead><tr><th>Date</th><th>Thermometer</th><th>Reading</th><th>Pass?</th><th>Action</th><th>Photo?</th></tr></thead>
+      <tbody id="calLog"></tbody>
+    </table>
+    <button class="add-btn" onclick="addCal()">+ Add Calibration</button>
+  </div>
+
+  <div class="c pri">
+    <h3>&#128100; Staff Training Records</h3>
+    <p style="font-size:.8rem;color:var(--tl);margin-bottom:10px">Add each staff member, then check off topics as you train them.</p>
+    <div class="row" style="margin-bottom:8px">
+      <div class="fg" style="flex:1"><input type="text" id="nsn" placeholder="Staff member name, e.g. Connor"></div>
+      <button class="btn btn-p" onclick="addStaff()" style="height:42px;margin-top:auto">Add</button>
+    </div>
+    <div id="stList"></div>
+  </div>
+
+  <div class="c pri">
+    <h3>&#128247; Photos — Calibration & Training <span class="photo-count" id="cnt-car7">0</span></h3>
+    <p>Photos of thermometer in ice water (showing 0°C reading) and completed training record sheets.</p>
+    <div class="photo-zone" id="zone-car7">
+      <label class="pz-label" for="file-car7">
+        <svg viewBox="0 0 24 24"><path d="M12 12m-3.2 0a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+        <span>Tap to take photo or choose from gallery</span>
+        <small>Calibration (ice water + reading), training records (signed)</small>
+      </label>
+      <input type="file" id="file-car7" accept="image/*" capture="environment" multiple onchange="handlePhotos(this,'car7')">
+    </div>
+    <div class="photo-grid" id="grid-car7"></div>
+  </div>
+
+  <div class="c pri">
+    <h3>&#9989; Evidence Checklist</h3>
+    <ul class="cl">
+      <li><input type="checkbox" onchange="sv()"> Thermometer calibration photos (reading visible)</li>
+      <li><input type="checkbox" onchange="sv()"> Calibration record completed</li>
+      <li><input type="checkbox" onchange="sv()"> Training records for ALL 4 staff + yourself</li>
+      <li><input type="checkbox" onchange="sv()"> Each topic signed off per staff member</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ PAGE: EMAIL ============ -->
+<div class="page" id="p-email">
+  <button class="btn btn-o" onclick="go('home')" style="margin-bottom:12px">&larr; Back to Overview</button>
+
+  <div class="c acc">
+    <h3>&#9993; Email Draft to Elena</h3>
+    <p>Generate your email, review it, then copy and paste into your email app. Don't forget to attach your photos and documents.</p>
+  </div>
+
+  <div class="c pri">
+    <div class="fg"><label>To</label><input type="text" value="elena.chernyshova@aucklandcouncil.govt.nz" readonly style="background:#f0f0f0"></div>
+    <div class="fg"><label>Subject</label><input type="text" value="Majestic Tea Bar — CAR Evidence Follow-up (52100505606)" id="eSub"></div>
+    <button class="btn btn-p btn-block" onclick="genEmail()" style="margin-bottom:12px">&#9998; Generate Email Draft</button>
+    <div class="fg"><label>Email Body</label><textarea id="eBody" rows="22" style="font-size:.8rem"></textarea></div>
+    <button class="btn btn-a btn-block" onclick="copyEmail()">&#128203; Copy to Clipboard</button>
+  </div>
+
+  <div class="box-w">
+    <strong>Don't forget to attach these files to your email:</strong><br><br>
+    &#128247; Photos — fridges, cooking temps, calibration<br>
+    &#128196; Record sheets — fridge temps, cooking, cooling<br>
+    &#128203; Suppliers list with registration numbers<br>
+    &#128220; Product spec sheets from Bidfood, Pandoro, Van H<br>
+    &#128247; Photo of allergen info folder<br>
+    &#128196; Staff training records (all staff)
+  </div>
+
+  <div class="c pri">
+    <h3>&#128247; All Photos Summary</h3>
+    <p>All photos you've attached across all CARs. Review before sending.</p>
+    <div id="allPhotosGallery"></div>
+    <button class="btn btn-a btn-block" onclick="downloadAllPhotos()" style="margin-top:10px">&#128229; Download All Photos as ZIP</button>
+  </div>
+
+  <div class="c pri">
+    <h3>&#128228; Export Your Data</h3>
+    <p>Save a backup of everything you've entered in this app.</p>
+    <button class="btn btn-g btn-block" onclick="exportData()">&#128190; Download Data Backup</button>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLb(event)">
+  <button class="lb-close" onclick="closeLb()">&times;</button>
+  <img id="lb-img" src="" alt="Photo">
+  <div class="lb-cap" id="lb-cap"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="act" onclick="go('home')" id="nav-home">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    Home
+  </button>
+  <button onclick="go('car12')" id="nav-car12">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+    CAR 1-2
+    <span class="dot dot-r" id="d-car12"></span>
+  </button>
+  <button onclick="go('car3')" id="nav-car3">
+    <svg viewBox="0 0 24 24"><path d="M8.1 13.34l2.83-2.83L3.91 3.5a4 4 0 000 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.2-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"/></svg>
+    CAR 3
+    <span class="dot dot-r" id="d-car3"></span>
+  </button>
+  <button onclick="go('car4')" id="nav-car4">
+    <svg viewBox="0 0 24 24"><path d="M22 11h-4.17l3.24-3.24-1.41-1.42L15 11h-2V9l4.66-4.66-1.42-1.41L13 6.17V2h-2v4.17L7.76 2.93 6.34 4.34 11 9v2H9L4.34 6.34 2.93 7.76 6.17 11H2v2h4.17l-3.24 3.24 1.41 1.42L9 13h2v2l-4.66 4.66 1.42 1.41L11 17.83V22h2v-4.17l3.24 3.24 1.42-1.41L13 15v-2h2l4.66 4.66 1.41-1.42L17.83 13H22z"/></svg>
+    CAR 4
+    <span class="dot dot-r" id="d-car4"></span>
+  </button>
+  <button onclick="go('car5')" id="nav-car5">
+    <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 00-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>
+    CAR 5-6
+    <span class="dot dot-r" id="d-car5"></span>
+  </button>
+  <button onclick="go('car7')" id="nav-car7">
+    <svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg>
+    CAR 7
+    <span class="dot dot-r" id="d-car7"></span>
+  </button>
+</nav>
+
+<script>
+const SK='majestic_car_v2';
+const PK='majestic_photos_v2';
+let staff=[];
+let photos={car12:[],car3:[],car4:[],car5:[],car6:[],car7:[]};
+
+const carLabels={
+  car12:'CAR 1-2: Fridge Temperatures',
+  car3:'CAR 3: Cooking Proof',
+  car4:'CAR 4: Cooling Records',
+  car5:'CAR 5: Suppliers',
+  car6:'CAR 6: Allergen Management',
+  car7:'CAR 7: Calibration & Training'
+};
+
+function resizeImg(file,maxW,cb){
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const img=new Image();
+    img.onload=function(){
+      const canvas=document.createElement('canvas');
+      let w=img.width,h=img.height;
+      if(w>maxW){h=h*(maxW/w);w=maxW}
+      canvas.width=w;canvas.height=h;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0,w,h);
+      cb(canvas.toDataURL('image/jpeg',0.7));
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handlePhotos(inp,carId){
+  const files=Array.from(inp.files);
+  if(!files.length)return;
+  let pending=files.length;
+  files.forEach(f=>{
+    resizeImg(f,1200,function(dataUrl){
+      photos[carId].push({
+        id:Date.now()+'_'+Math.random().toString(36).substr(2,6),
+        data:dataUrl,
+        label:f.name.replace(/\.[^.]+$/,''),
+        date:new Date().toLocaleDateString('en-NZ'),
+        car:carId
+      });
+      pending--;
+      if(pending===0){
+        renderPhotos(carId);
+        savePhotos();
+        updatePhotoCounts();
+      }
+    });
+  });
+  inp.value='';
+}
+
+function renderPhotos(carId){
+  const grid=document.getElementById('grid-'+carId);
+  if(!grid)return;
+  grid.innerHTML=photos[carId].map((p,i)=>`
+    <div class="photo-card">
+      <img src="${p.data}" alt="${p.label}" onclick="openLb('${p.data}','${p.label} — ${p.date}')">
+      <button class="pc-del" onclick="delPhoto('${carId}',${i})" title="Delete">&times;</button>
+      <div class="pc-info">
+        <input type="text" value="${p.label}" placeholder="Add label..." onchange="photos['${carId}'][${i}].label=this.value;savePhotos()">
+        <small>${p.date}</small>
+      </div>
+    </div>`).join('');
+}
+
+function delPhoto(carId,idx){
+  if(!confirm('Delete this photo?'))return;
+  photos[carId].splice(idx,1);
+  renderPhotos(carId);
+  savePhotos();
+  updatePhotoCounts();
+}
+
+function updatePhotoCounts(){
+  Object.keys(photos).forEach(k=>{
+    const el=document.getElementById('cnt-'+k);
+    if(el)el.textContent=photos[k].length+' photo'+(photos[k].length!==1?'s':'');
+  });
+  renderAllPhotos();
+}
+
+function renderAllPhotos(){
+  const container=document.getElementById('allPhotosGallery');
+  if(!container)return;
+  let html='';
+  let total=0;
+  Object.keys(photos).forEach(k=>{
+    if(photos[k].length===0)return;
+    total+=photos[k].length;
+    html+='<h4 style="font-size:.82rem;color:var(--p);margin:12px 0 6px">'+carLabels[k]+' ('+photos[k].length+')</h4>';
+    html+='<div class="photo-grid">';
+    photos[k].forEach(p=>{
+      html+='<div class="photo-card"><img src="'+p.data+'" alt="'+p.label+'" onclick="openLb(\''+p.data+'\',\''+p.label+' — '+p.date+'\')"><div class="pc-info"><small>'+p.label+'</small></div></div>';
+    });
+    html+='</div>';
+  });
+  if(total===0)html='<p style="font-size:.82rem;color:var(--tl);text-align:center;padding:20px">No photos attached yet. Go to each CAR tab and add your evidence photos.</p>';
+  container.innerHTML=html;
+}
+
+function openLb(src,cap){
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb-cap').textContent=cap;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLb(e){
+  if(e&&e.target!==document.getElementById('lightbox')&&e.target!==document.querySelector('.lb-close'))return;
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+function savePhotos(){
+  try{
+    const slim={};
+    Object.keys(photos).forEach(k=>{
+      slim[k]=photos[k].map(p=>({id:p.id,label:p.label,date:p.date,car:p.car,data:p.data}));
+    });
+    localStorage.setItem(PK,JSON.stringify(slim));
+  }catch(e){
+    if(e.name==='QuotaExceededError')alert('Storage full! Delete some photos or export your data. Photos take up browser storage space.');
+  }
+}
+
+function loadPhotos(){
+  try{
+    const r=localStorage.getItem(PK);
+    if(!r)return;
+    photos=JSON.parse(r);
+    Object.keys(photos).forEach(k=>renderPhotos(k));
+    updatePhotoCounts();
+  }catch(e){}
+}
+
+function downloadAllPhotos(){
+  let total=0;
+  Object.keys(photos).forEach(k=>total+=photos[k].length);
+  if(total===0){alert('No photos to download.');return}
+  Object.keys(photos).forEach(carId=>{
+    photos[carId].forEach((p,i)=>{
+      const a=document.createElement('a');
+      a.href=p.data;
+      a.download=carId+'_'+(i+1)+'_'+p.label.replace(/[^a-zA-Z0-9]/g,'_')+'.jpg';
+      a.click();
+    });
+  });
+}
+
+document.querySelectorAll('.photo-zone').forEach(zone=>{
+  zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag')});
+  zone.addEventListener('dragleave',()=>zone.classList.remove('drag'));
+  zone.addEventListener('drop',e=>{
+    e.preventDefault();zone.classList.remove('drag');
+    const carId=zone.id.replace('zone-','');
+    const files=Array.from(e.dataTransfer.files).filter(f=>f.type.startsWith('image/'));
+    if(!files.length)return;
+    let pending=files.length;
+    files.forEach(f=>{
+      resizeImg(f,1200,function(dataUrl){
+        photos[carId].push({
+          id:Date.now()+'_'+Math.random().toString(36).substr(2,6),
+          data:dataUrl,label:f.name.replace(/\.[^.]+$/,''),
+          date:new Date().toLocaleDateString('en-NZ'),car:carId
+        });
+        pending--;
+        if(pending===0){renderPhotos(carId);savePhotos();updatePhotoCounts()}
+      });
+    });
+  });
+});
+
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('act'));
+  document.querySelectorAll('.bnav button').forEach(b=>b.classList.remove('act'));
+  const pg=document.getElementById('p-'+id);
+  if(pg){pg.classList.add('act');pg.scrollIntoView({behavior:'smooth',block:'start'})}
+  const nb=document.getElementById('nav-'+id);
+  if(nb)nb.classList.add('act');
+  else if(id==='car6'){document.getElementById('nav-car5').classList.add('act');document.getElementById('p-car6').classList.add('act');document.getElementById('p-car5').classList.remove('act')}
+  else document.getElementById('nav-home').classList.add('act');
+  window.scrollTo(0,0);
+}
+
+function tg(btn){
+  btn.classList.toggle('open');
+  btn.nextElementSibling.classList.toggle('open');
+}
+
+function cdUp(){
+  const dl=new Date('2026-04-06T23:59:59+12:00'),n=new Date(),d=dl-n,el=document.getElementById('cd');
+  if(d<=0){el.textContent='DEADLINE PASSED';return}
+  const dy=Math.floor(d/864e5),hr=Math.floor((d%864e5)/36e5);
+  el.textContent=dy+'d '+hr+'h remaining';
+}
+cdUp();setInterval(cdUp,6e4);
+
+function up(){
+  const cbs=document.querySelectorAll('.ov-card input[type=checkbox]');
+  let done=0;cbs.forEach(c=>{
+    const card=c.closest('.ov-card');
+    if(c.checked){done++;card.classList.add('done')}else card.classList.remove('done');
+  });
+  const pct=Math.round(done/cbs.length*100);
+  document.getElementById('pf').style.width=pct+'%';
+  document.getElementById('pt').textContent=done+'/'+cbs.length;
+  cbs.forEach(c=>{
+    const k=c.dataset.car;
+    ['car12','car3','car4','car5','car6','car7'].forEach(id=>{
+      if(id.replace('car','')===k){
+        const dot=document.getElementById('d-'+id);
+        if(dot)dot.className='dot '+(c.checked?'dot-g':'dot-r');
+      }
+    });
+  });
+  sv();
+}
+
+function addTemp(id){
+  const tb=document.getElementById(id),d=new Date().toISOString().split('T')[0],tr=document.createElement('tr');
+  tr.innerHTML='<td><input type="date" value="'+d+'" onchange="sv()"></td><td><input type="number" placeholder="°C" step="0.1" onchange="sv()"></td><td><input type="number" placeholder="°C" step="0.1" onchange="sv()"></td><td><input type="text" placeholder="None / adjusted" onchange="sv()"></td>';
+  tb.appendChild(tr);sv();
+}
+
+function addCkWeek(){
+  const tb=document.getElementById('ckWeek'),n=tb.children.length+1,tr=document.createElement('tr');
+  tr.innerHTML='<td>'+n+'</td><td><input type="date" onchange="sv()"></td><td><input type="text" placeholder="Item" onchange="sv()"></td><td><input type="number" placeholder="°C" onchange="sv()"></td><td><select onchange="sv()"><option>Yes (≥75°C)</option><option>No</option></select></td>';
+  tb.appendChild(tr);sv();
+}
+
+function addClWeek(){
+  const tb=document.getElementById('clWeek'),n=tb.children.length+1,tr=document.createElement('tr');
+  tr.innerHTML='<td>'+n+'</td><td><input type="date" onchange="sv()"></td><td><input type="text" placeholder="Item" onchange="sv()"></td><td><input type="text" placeholder="Method" onchange="sv()"></td><td><input type="number" placeholder="°C" onchange="sv()"></td><td><input type="text" placeholder="hrs" onchange="sv()"></td><td><select onchange="sv()"><option>Yes</option><option>No</option></select></td>';
+  tb.appendChild(tr);sv();
+}
+
+function addSup(){
+  const l=document.getElementById('supList'),e=document.createElement('div');
+  e.className='s-entry';
+  e.innerHTML='<div style="display:flex;justify-content:flex-end"><button class="rm" onclick="this.closest(\'.s-entry\').remove();sv()">&times;</button></div><div class="row"><div class="fg"><label>Supplier Name</label><input type="text" placeholder="Name" onchange="sv()"></div><div class="fg"><label>Type</label><select onchange="sv()"><option>Food distributor</option><option>Supermarket</option><option>Greengrocer</option><option>Bakery</option><option>Butcher</option><option>Fish/Seafood</option><option>Specialty</option><option>Other</option></select></div></div><div class="row"><div class="fg"><label>MPI Reg #</label><input type="text" placeholder="Reg number" onchange="sv()"></div><div class="fg"><label>Registered?</label><select onchange="sv()"><option>Yes</option><option>No — STOP</option><option>Checking...</option></select></div></div><div class="fg"><label>Products</label><input type="text" placeholder="Products" onchange="sv()"></div>';
+  l.appendChild(e);sv();
+}
+
+function addCal(){
+  const tb=document.getElementById('calLog'),d=new Date().toISOString().split('T')[0],tr=document.createElement('tr');
+  tr.innerHTML='<td><input type="date" value="'+d+'" onchange="sv()"></td><td><input type="text" placeholder="Probe #1" onchange="sv()"></td><td><input type="text" placeholder="°C" onchange="sv()"></td><td><select onchange="sv()"><option>Yes</option><option>No</option></select></td><td><input type="text" placeholder="None" onchange="sv()"></td><td><input type="checkbox" onchange="sv()"></td>';
+  tb.appendChild(tr);sv();
+}
+
+function addStaff(){
+  const inp=document.getElementById('nsn'),nm=inp.value.trim();
+  if(!nm)return;staff.push(nm);inp.value='';renderStaff();sv();
+}
+const topics=['Food safety basics','Temperature monitoring','Thermometer calibration','Cooking temps','Cooling & reheating','Allergen management','Cleaning & sanitising','Receiving & storing','Suppliers','Personal hygiene','Cross contamination'];
+function renderStaff(){
+  document.getElementById('stList').innerHTML=staff.map((n,i)=>'<div class="c acc"><h3 style="color:var(--ac);font-size:.9rem">'+n+' <button class="rm" onclick="staff.splice('+i+',1);renderStaff();sv()">&times;</button></h3><div class="t-grid">'+topics.map(t=>'<div class="t-topic"><label><input type="checkbox" onchange="sv()"> '+t+'</label></div>').join('')+'</div></div>').join('');
+}
+
+function genEmail(){
+  const fix=document.getElementById('fridgeFix').value||'[Describe what you did to fix the fridges]';
+  document.getElementById('eBody').value=`Kia Ora Elena,
+
+Thank you for the verification on 4 March 2026. Please find below and attached my evidence addressing all 7 Corrective Action Requests.
+
+CAR 1 & 2 — Fridge Temperatures:
+${fix}
+Please see the attached temperature monitoring records for the past 2 weeks and photos of both fridges showing temperatures below 5°C. Staff have been retrained on temperature monitoring procedures.
+
+CAR 3 — Cooking Proof (Sausage Rolls & Sausages):
+I have completed 3 proving records for my cooking method, with photos showing final internal temperatures reaching 75°C or above. I have also included 2 weeks of weekly validation records. Please see attached record sheets and photos.
+
+CAR 4 — Cooling Records:
+I have established and proven my cooling method for sausage rolls and quiches with 3 recorded cooling sessions. Weekly cooling validation records for 2 weeks are also attached.
+
+CAR 5 — Suppliers List:
+I have compiled a complete list of all my food and beverage suppliers with their MPI registration numbers. This has been recorded in my TFCP under "Sourcing, receiving and storing food." Please see the attached suppliers list.
+
+CAR 6 — Food Allergen Management:
+I have obtained product specification sheets from Bidfood, Pandoro, and Van H, including full ingredient lists and allergen declarations. I have set up an allergen information folder at the cafe for staff reference. Staff have been retrained on handling allergen enquiries. Retraining records are attached.
+
+CAR 7 — Thermometer Calibration & Staff Training:
+Please see attached photos of thermometer calibration using the ice water method, showing a reading of 0°C. The calibration record is attached. I have also completed training records for all staff members (including myself), covering all TFCP topics.
+
+Attachments:
+- Fridge temperature records (2 weeks, both fridges)
+- Photos of fridge thermometers showing correct temps
+- Cooking proving record sheet + photos (3 occasions)
+- Weekly cooking validation records (2 weeks)
+- Cooling proving records (3 occasions)
+- Weekly cooling validation records (2 weeks)
+- Complete suppliers list with MPI registration numbers
+- Product specification sheets (Bidfood, Pandoro, Van H)
+- Photo of allergen info system/folder
+- Thermometer calibration photos + record
+- Staff training records (all staff including myself)
+
+Please let me know if you need any additional information.
+
+Ngā mihi / Kind regards,
+Shivam Singh
+Majestic Tea Bar
+719 Whangaparaoa Road, Stanmore Bay 0930
+022 622 9364
+shiv86586@gmail.com`;
+}
+
+function copyEmail(){
+  const t=document.getElementById('eBody');
+  t.select();t.setSelectionRange(0,99999);
+  navigator.clipboard.writeText(t.value).then(()=>alert('Email copied to clipboard!')).catch(()=>{document.execCommand('copy');alert('Email copied!')});
+}
+
+function sv(){
+  try{
+    const d={cb:{},inp:{},staff,ts:new Date().toISOString()};
+    document.querySelectorAll('input[type=checkbox]').forEach((c,i)=>d.cb['c'+i]=c.checked);
+    document.querySelectorAll('input[type=text],input[type=number],input[type=date],textarea,select').forEach((e,i)=>d.inp['i'+i]=e.value);
+    localStorage.setItem(SK,JSON.stringify(d));
+  }catch(e){}
+}
+
+function ld(){
+  try{
+    const r=localStorage.getItem(SK);if(!r)return;
+    const d=JSON.parse(r);
+    if(d.staff){staff=d.staff;renderStaff()}
+    if(d.cb)document.querySelectorAll('input[type=checkbox]').forEach((c,i)=>{if(d.cb['c'+i]!==undefined)c.checked=d.cb['c'+i]});
+    if(d.inp)document.querySelectorAll('input[type=text],input[type=number],input[type=date],textarea,select').forEach((e,i)=>{if(d.inp['i'+i]!==undefined)e.value=d.inp['i'+i]});
+    up();
+  }catch(e){}
+}
+
+function exportData(){
+  const r=localStorage.getItem(SK);
+  if(!r){alert('No data saved yet.');return}
+  const b=new Blob([r],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);
+  a.download='majestic-car-backup-'+new Date().toISOString().split('T')[0]+'.json';
+  a.click();
+}
+
+window.addEventListener('load',function(){ld();loadPhotos()});
+</script>
+</body>
+</html>
